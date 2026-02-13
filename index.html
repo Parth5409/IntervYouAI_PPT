@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IntervYou.AI - Mini Project Presentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Industrial Dark Theme Tokens */
+            --bg-dark: #020617;       /* Slate-950 */
+            --surface: #0f172a;       /* Slate-900 */
+            --surface-light: #1e293b; /* Slate-800 */
+            --border: #334155;        /* Slate-700 */
+            --text-main: #f8fafc;     /* Slate-50 */
+            --text-muted: #94a3b8;    /* Slate-400 */
+            --primary: #10b981;       /* Emerald-500 */
+            --primary-glow: rgba(16, 185, 129, 0.15);
+            --accent: #38bdf8;        /* Sky-400 */
+            --error: #ef4444;         /* Red-500 */
+            --kafka: #E2231A;         /* Kafka Red */
+            --spring: #6DB33F;        /* Spring Green */
+            --python: #FFD43B;        /* Python Yellow */
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Scalable Viewport */
+        #viewport {
+            width: 1280px;
+            height: 720px;
+            position: relative;
+            transform-origin: center center;
+            box-shadow: 0 0 100px rgba(0,0,0,0.8);
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        /* Slide Transitions */
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: scale(1.05);
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            z-index: 2;
+        }
+
+        /* Background Grid */
+        .grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, #1e293b 1px, transparent 1px),
+                linear-gradient(to bottom, #1e293b 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.1;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Layout & Typography */
+        .content {
+            z-index: 10;
+            padding: 40px 80px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .slide-body {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        h1, h2, h3, .mono {
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: -0.03em;
+        }
+
+        h1 { font-size: 56px; font-weight: 700; margin: 0 0 15px 0; color: var(--text-main); }
+        
+        h2 {
+            font-size: 32px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+        h2::before { content: '//'; color: var(--accent); }
+
+        h3 { font-size: 20px; color: var(--accent); margin-bottom: 15px; }
+
+        p, li {
+            font-size: 18px;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        strong { color: var(--text-main); font-weight: 600; }
+
+        /* Component: Cards */
+        .grid-2 { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 40px; 
+            width: 100%;
+        }
+        
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 4px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Compact Grid for Objectives Slide */
+        .compact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .compact-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 4px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .compact-card h3 { margin-bottom: 8px; font-size: 18px; }
+        .compact-card p { font-size: 15px; line-height: 1.5; margin-bottom: 0; }
+
+        /* Component: Tables */
+        .lit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+        }
+        .lit-table th { background: var(--surface-light); color: var(--primary); padding: 15px; border: 1px solid var(--border); text-align: left; }
+        .lit-table td { padding: 15px; border: 1px solid var(--border); color: var(--text-muted); vertical-align: top; }
+
+        /* --- REDESIGNED ARCHITECTURE DIAGRAM (SVG Based) --- */
+        .arch-diagram-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* SVG Layer (Background Lines) */
+        .arch-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* HTML Node Layer (Foreground Cards) */
+        .arch-nodes-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .arch-box {
+            position: absolute;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            width: 200px;
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            transform: translate(-50%, -50%); /* Center based on top/left coords */
+        }
+
+        /* Specific Node Styles */
+        .node-frontend { top: 10%; left: 50%; border-color: #61DAFB; }
+        .node-gateway { top: 35%; left: 50%; border-color: var(--spring); }
+        .node-ai { top: 60%; left: 25%; border-color: var(--python); }
+        .node-core { top: 60%; left: 75%; border-color: var(--spring); }
+        .node-kafka { 
+            top: 85%; left: 50%; 
+            border-color: var(--kafka); 
+            border-style: dashed; 
+            width: 600px; /* Wide Bus */
+            height: 60px;
+            flex-direction: row;
+            gap: 15px;
+        }
+
+        .arch-box i { font-size: 24px; margin-bottom: 5px; color: var(--text-main); }
+        .arch-box .title { font-family: 'JetBrains Mono'; font-size: 14px; font-weight: bold; color: var(--text-main); }
+        .arch-box .tech { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono'; }
+
+        /* Labels on Arrows */
+        .arch-label {
+            position: absolute;
+            background: var(--bg-dark);
+            padding: 4px 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: 'JetBrains Mono';
+            font-size: 10px;
+            color: var(--accent);
+            z-index: 3;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Team List */
+        .team-container {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .team-card {
+            background: var(--surface);
+            padding: 15px 25px;
+            border-left: 4px solid var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Tech Stack Grid */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .tech-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 20px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .tech-item:hover { border-color: var(--primary); transform: translateY(-3px); }
+        .tech-item i { font-size: 30px; color: var(--accent); margin-bottom: 10px; }
+        .tech-item div { font-size: 14px; font-family: 'JetBrains Mono'; }
+
+        /* Footer & Controls */
+        .footer-strip {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            z-index: 20;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+            background: rgba(2, 6, 23, 0.9);
+            padding: 10px 25px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .btn:hover { border-color: var(--primary); color: var(--primary); }
+        
+        .slide-counter {
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            min-width: 60px;
+            justify-content: center;
+        }
+        /* --- ADD THIS FOR PDF GENERATION --- */
+        @media print {
+    /* 1. Force the PDF page to be exactly 1280x720 (16:9 ratio) */
+    @page {
+        size: 1280px 720px;
+        margin: 0;
+    }
+
+    /* 2. Reset body and viewport to fill that space */
+    body { 
+        margin: 0;
+        padding: 0;
+        background-color: #020617 !important; 
+        -webkit-print-color-adjust: exact !important; 
+        print-color-adjust: exact !important;
+        height: 100%;
+        width: 100%;
+    }
+
+    #viewport {
+        width: 100% !important;
+        height: 100% !important;
+        transform: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+    }
+
+    /* 3. Stack slides vertically, one per page */
+    .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        display: flex !important;
+        
+        /* This forces a new page for every slide */
+        break-after: page; 
+        page-break-after: always;
+        
+        height: 720px !important;
+        width: 1280px !important;
+        margin: 0 !important;
+        z-index: auto !important;
+    }
+
+    /* 4. Hide buttons */
+    .controls { display: none !important; }
+}
+    </style>
+</head>
+<body>
+
+    <div id="viewport">
+        
+        <div class="slide active">
+            <div class="grid-bg"></div>
+            <div class="content" style="justify-content: center;">
+                <div style="border: 1px solid var(--primary); color: var(--primary); display: inline-block; padding: 6px 12px; font-family: 'JetBrains Mono'; margin-bottom: 25px; align-self: flex-start;">
+                    MINI PROJECT
+                </div>
+                <h1>IntervYou.AI</h1>
+                <p style="font-size: 28px; color: var(--text-muted); margin-bottom: 40px;">
+                    AI-Driven Infrastructure for<br>Campus Placement Preparation
+                </p>
+                
+                <h3 class="mono" style="color: var(--text-main); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 20px;">PROJECT TEAM</h3>
+                <div class="team-container">
+                    <div class="team-card"><span>Pranav Nimbalkar</span> <span style="color:var(--accent)">2324000142</span></div>
+                    <div class="team-card"><span>Yash Patil</span> <span style="color:var(--accent)">2324000434</span></div>
+                    <div class="team-card"><span>Om Haval</span> <span style="color:var(--accent)">2324000514</span></div>
+                    <div class="team-card"><span>Parth Gaikwad</span> <span style="color:var(--accent)">2324000561</span></div>
+                </div>
+            </div>
+            <div class="footer-strip">
+                <span>DEPT. OF COMPUTER SCIENCE & ENGINEERING</span>
+                <span>ACADEMIC YEAR 2026-27</span>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content">
+                <h2>01_INTRODUCTION</h2>
+                <div class="slide-body">
+                    <div class="grid-2">
+                        <div>
+                            <h3>Project Overview</h3>
+                            <p><strong>IntervYou.AI</strong> is a specialized B2B web platform engineered to bridge the significant gap between academic preparation and industry recruitment standards.</p>
+                            <p>The system leverages advanced <strong>Generative AI (LLMs)</strong> and <strong>Speech Processing</strong> to simulate realistic technical and HR interviews, tailored specifically for engineering students.</p>
+                        </div>
+                        <div>
+                            <h3>Motivation</h3>
+                            <p>In today's competitive job market, theoretical knowledge is insufficient. Reports indicate that <strong>50-80%</strong> of engineering graduates face rejection due to poor communication skills and interview anxiety.</p>
+                            <p>Traditional mock interviews conducted by faculty are manual, unscalable, and cannot provide data-driven feedback to every student.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 02 / 12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content">
+                <h2>02_PROBLEM_STATEMENT</h2>
+                <div class="slide-body">
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3><i class="fas fa-user-graduate" style="margin-right: 10px;"></i> Student Perspective</h3>
+                            <ul>
+                                <li><strong>Lack of Realism:</strong> Current platforms rely on text chat or MCQs, failing to simulate the vocal pressure of a real interview.</li>
+                                <li><strong>Context Gap:</strong> Generic AI tools do not interview based on specific Job Descriptions (e.g., "Google SDE" vs "TCS Ninja").</li>
+                                <li><strong>Feedback Void:</strong> Students lack immediate, actionable data on their confidence and clarity.</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <h3><i class="fas fa-university" style="margin-right: 10px;"></i> Institutional Perspective</h3>
+                            <ul>
+                                <li><strong>Scalability Issue:</strong> A single TPO cannot physically conduct mock interviews for a batch of 500+ students.</li>
+                                <li><strong>Vendor Costs:</strong> Hiring external corporate trainers is expensive (~₹5k/student) and logistically complex.</li>
+                                <li><strong>Data Blindness:</strong> Colleges lack a centralized dashboard to track student "Job Readiness".</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 03 / 12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content">
+                <h2>03_OBJECTIVES_OF_RESEARCH</h2>
+                <div class="slide-body">
+                    <p style="margin-bottom: 20px; text-align: center; font-size: 16px;">The primary goal is to develop a <strong>Scalable AI Interview Engine</strong> with the following specific objectives:</p>
+                    
+                    <div class="compact-grid">
+                        <div class="compact-card" style="border-left: 3px solid var(--primary);">
+                            <h3 class="mono">1. Voice Interaction</h3>
+                            <p>To implement a full-duplex audio system using OpenAI Whisper (STT) and Kokoro (TTS) to mimic natural, fluid human conversation.</p>
+                        </div>
+                        <div class="compact-card" style="border-left: 3px solid var(--accent);">
+                            <h3 class="mono">2. Contextual Accuracy</h3>
+                            <p>To enable the AI to parse uploaded PDF Job Descriptions and generate relevant, role-specific questions.</p>
+                        </div>
+                        <div class="compact-card" style="border-left: 3px solid var(--error);">
+                            <h3 class="mono">3. Automated Scoring</h3>
+                            <p>To generate comprehensive feedback reports analyzing technical correctness and confidence immediately after the session.</p>
+                        </div>
+                        <div class="compact-card" style="border-left: 3px solid #fbbf24;">
+                            <h3 class="mono">4. Scalability</h3>
+                            <p>To architect a backend capable of handling concurrent interview sessions without latency degradation using Microservices.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 04 / 12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content">
+                <h2>04_LITERATURE_SURVEY</h2>
+                <div class="slide-body">
+                    <table class="lit-table">
+                        <thead>
+                            <tr>
+                                <th width="10%">SR.</th>
+                                <th width="25%">EXISTING SYSTEM</th>
+                                <th width="30%">METHODOLOGY</th>
+                                <th width="35%">LIMITATIONS / GAPS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>01</td>
+                                <td>Mercer Mettl / Assessment Vendors</td>
+                                <td>Asynchronous Video Recording (One-way) graded by humans.</td>
+                                <td><strong>High Cost & Latency:</strong> Not real-time. Feedback takes days. No interactive counter-questioning.</td>
+                            </tr>
+                            <tr>
+                                <td>02</td>
+                                <td>Standard Chatbots (ChatGPT/Gemini)</td>
+                                <td>Text-based LLM interactions.</td>
+                                <td><strong>No Voice Modality:</strong> Lacks the "pressure" of speaking. Requires manual prompting by the student.</td>
+                            </tr>
+                            <tr>
+                                <td>03</td>
+                                <td>Automated Proctoring Tools</td>
+                                <td>Computer Vision for eye-tracking and object detection.</td>
+                                <td><strong>Focus Misalignment:</strong> Designed to catch cheaters during exams, not to train students for interviews.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 30px; padding: 15px; border: 1px dashed var(--primary); color: var(--primary); text-align: center;">
+                        <strong>IDENTIFIED RESEARCH GAP:</strong> Lack of an affordable, real-time, voice-based interactive system specifically designed for Indian engineering campus placements.
+                    </div>
+                </div>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 05 / 12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content">
+                <h2>05_SYSTEM_ARCHITECTURE</h2>
+                <div class="slide-body">
+                    
+                    <div class="arch-diagram-wrapper">
+                        <svg class="arch-svg" viewBox="0 0 1120 500" preserveAspectRatio="none">
+                            <defs>
+                                <marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="#334155" />
+                                </marker>
+                                <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8" />
+                                </marker>
+                                <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="#ef4444" />
+                                </marker>
+                            </defs>
+
+                            <line x1="560" y1="90" x2="560" y2="135" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)" />
+
+                            <path d="M560 215 L560 250 L280 250 L280 260" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+
+                            <path d="M560 215 L560 250 L840 250 L840 260" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+
+                            <line x1="280" y1="340" x2="280" y2="385" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow-red)" />
+
+                            <line x1="840" y1="340" x2="840" y2="385" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow-red)" />
+
+                            <path d="M460 50 Q 150 50 180 280" stroke="#38bdf8" stroke-width="2" fill="none" stroke-dasharray="8,4" marker-end="url(#arrow-blue)" />
+                        </svg>
+
+                        <div class="arch-nodes-container">
+                            
+                            <div class="arch-box node-frontend">
+                                <i class="fab fa-react" style="color: #61DAFB;"></i>
+                                <div class="title">FRONTEND</div>
+                                <div class="tech">React Client</div>
+                            </div>
+
+                            <div class="arch-box node-gateway">
+                                <i class="fas fa-server" style="color: var(--spring);"></i>
+                                <div class="title">API GATEWAY</div>
+                                <div class="tech">Spring Cloud</div>
+                            </div>
+
+                            <div class="arch-box node-ai">
+                                <i class="fab fa-python" style="color: var(--python);"></i>
+                                <div class="title">AI ENGINE</div>
+                                <div class="tech">FastAPI + LangChain</div>
+                            </div>
+
+                            <div class="arch-box node-core">
+                                <i class="fas fa-cogs" style="color: var(--spring);"></i>
+                                <div class="title">BACKEND CORE</div>
+                                <div class="tech">Spring Boot</div>
+                            </div>
+
+                            <div class="arch-box node-kafka">
+                                <i class="fas fa-project-diagram" style="color: var(--kafka); font-size: 28px;"></i>
+                                <div class="title" style="color: var(--kafka);">APACHE KAFKA (EVENT BUS)</div>
+                            </div>
+
+                            <div class="arch-label" style="top: 25%; left: 51%;">REST / HTTP</div>
+                            <div class="arch-label" style="top: 23%; left: 16%; color: #38bdf8; border-color: #38bdf8;">WEBSOCKET (AUDIO)</div>
+                            <div class="arch-label" style="top: 77%; left: 28%; color: #ef4444; border-color: #ef4444;">EVENTS</div>
+                            <div class="arch-label" style="top: 77%; left: 84%; color: #ef4444; border-color: #ef4444;">EVENTS</div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 06 / 12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content">
+                <h2>06_METHODOLOGY & WORKFLOW</h2>
+                <div class="slide-body">
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 class="mono">PHASE 1: INPUT & LOGIC (Spring Boot)</h3>
+                            <ul>
+                                <li><strong>Org Management:</strong> The TPO creates a "Placement Drive" and uploads the Job Description.</li>
+                                <li><strong>Context Extraction:</strong> The system parses the uploaded PDF to extract key skills required.</li>
+                                <li><strong>Event Trigger:</strong> When a student starts a session, a Kafka event is fired to initialize the AI engine.</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <h3 class="mono">PHASE 2: AI INTERACTION (FastAPI)</h3>
+                            <ul>
+                                <li><strong>Listen:</strong> The audio stream is captured via WebSocket and sent to the Whisper model (STT).</li>
+                                <li><strong>Think:</strong> LangChain retrieves the Context and Resume, then generates a relevant query using Gemini.</li>
+                                <li><strong>Speak:</strong> The text response is converted to audio (TTS) and streamed back to the user instantly.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 07 / 12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content">
+                <h2>07_TECHNOLOGY_STACK</h2>
+                <div class="slide-body">
+                    <div class="grid-2">
+                        <div>
+                            <h3 style="color: var(--text-main); border-bottom: 1px solid var(--border); padding-bottom: 10px;">CORE SERVICES</h3>
+                            <div class="tech-grid" style="grid-template-columns: 1fr 1fr;">
+                                <div class="tech-item">
+                                    <i class="fab fa-java" style="color: orange;"></i>
+                                    <div>Java 21</div>
+                                </div>
+                                <div class="tech-item">
+                                    <i class="fas fa-leaf" style="color: var(--spring);"></i>
+                                    <div>Spring Boot</div>
+                                </div>
+                                <div class="tech-item">
+                                    <i class="fas fa-database" style="color: #336791;"></i>
+                                    <div>PostgreSQL</div>
+                                </div>
+                                <div class="tech-item">
+                                    <i class="fab fa-react" style="color: #61DAFB;"></i>
+                                    <div>React.js</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--text-main); border-bottom: 1px solid var(--border); padding-bottom: 10px;">AI & INFRASTRUCTURE</h3>
+                            <div class="tech-grid" style="grid-template-columns: 1fr 1fr;">
+                                <div class="tech-item">
+                                    <i class="fab fa-python" style="color: var(--python);"></i>
+                                    <div>FastAPI</div>
+                                </div>
+                                <div class="tech-item">
+                                    <i class="fas fa-project-diagram" style="color: var(--kafka);"></i>
+                                    <div>Apache Kafka</div>
+                                </div>
+                                <div class="tech-item">
+                                    <i class="fas fa-brain" style="color: purple;"></i>
+                                    <div>LangChain</div>
+                                </div>
+                                <div class="tech-item">
+                                    <i class="fab fa-docker" style="color: #0db7ed;"></i>
+                                    <div>Docker</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 08 / 12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content">
+                <h2>08_SCOPE_OF_RESEARCH</h2>
+                <div class="slide-body">
+                    <div class="grid-2">
+                        <div class="card" style="border-top: 4px solid var(--primary);">
+                            <h3 style="color: var(--primary);">IN SCOPE (Deliverables)</h3>
+                            <ul>
+                                <li><strong>Full-Stack Web App:</strong> Comprehensive Student & TPO Portals.</li>
+                                <li><strong>Microservices:</strong> Decoupled Java/Python backend architecture.</li>
+                                <li><strong>AI Audio Engine:</strong> Complete STT/LLM/TTS Pipeline for voice.</li>
+                                <li><strong>Feedback System:</strong> Auto-generated performance reports.</li>
+                                <li><strong>JD Parsing:</strong> Logic to extract skills from PDF descriptions.</li>
+                            </ul>
+                        </div>
+                        <div class="card" style="border-top: 4px solid var(--error);">
+                            <h3 style="color: var(--error);">OUT OF SCOPE (Future Work)</h3>
+                            <ul>
+                                <li><strong>Video Analysis:</strong> Eye-tracking or facial gesture recognition is not included in this version.</li>
+                                <li><strong>Mobile Apps:</strong> No native Android/iOS application (Web interface only).</li>
+                                <li><strong>Proctoring:</strong> We are not focusing on anti-cheat mechanisms.</li>
+                                <li><strong>Payments:</strong> Integration with Payment Gateways is excluded.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 09 / 12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content">
+                <h2>09_EXPECTED_OUTCOMES</h2>
+                <div class="slide-body">
+                    <ul style="max-width: 800px; margin: 0 auto;">
+                        <li style="margin-bottom: 25px; background: var(--surface); padding: 15px; border-left: 4px solid var(--primary);">
+                            <strong>Functional Prototype:</strong> A fully working web-based system where students can log in, select a drive, and take a complete AI interview.
+                        </li>
+                        <li style="margin-bottom: 25px; background: var(--surface); padding: 15px; border-left: 4px solid var(--accent);">
+                            <strong>Latency Benchmarks:</strong> Achieving a conversational response time of under <span style="color:var(--primary)">2 seconds</span> to ensure the interview feels natural and fluid.
+                        </li>
+                        <li style="margin-bottom: 25px; background: var(--surface); padding: 15px; border-left: 4px solid var(--primary);">
+                            <strong>Relevance:</strong> AI generated questions achieve <span style="color:var(--primary)">90% context accuracy</span> against the uploaded Job Descriptions.
+                        </li>
+                        <li style="margin-bottom: 25px; background: var(--surface); padding: 15px; border-left: 4px solid var(--accent);">
+                            <strong>Scalability:</strong> The architecture successfully handles concurrent users via the Kafka message queuing system without crashing.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 10 / 12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content">
+                <h2>10_REFERENCES</h2>
+                <div class="slide-body">
+                    <div class="card">
+                        <ul class="mono" style="font-size: 16px; list-style: none; padding: 0;">
+                            <li>[1] Spring Boot Documentation. Available: https://spring.io/projects/spring-boot</li>
+                            <li>[2] FastAPI Documentation. Available: https://fastapi.tiangolo.com/</li>
+                            <li>[3] Radford, A. et al., "Robust Speech Recognition via Large-Scale Weak Supervision" (OpenAI Whisper), 2022.</li>
+                            <li>[4] Google AI, "Gemini Models Technical Report," 2024. Available: https://ai.google.dev/</li>
+                            <li>[5] Apache Kafka Documentation. Available: https://kafka.apache.org/documentation/</li>
+                            <li>[6] Aspiring Minds, "National Employability Report for Engineers," 2019.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 11 / 12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-bg"></div>
+            <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+                <div style="font-size: 80px; color: var(--primary); margin-bottom: 30px;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h1>THANK YOU</h1>
+            </div>
+            <div class="footer-strip"><span>MINI PROJECT PRESENTATION</span><span>SLIDE 12 / 12</span></div>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="changeSlide(-1)"><i class="fas fa-arrow-left"></i></button>
+        <div class="slide-counter"><span id="current">1</span> / <span id="total">12</span></div>
+        <button class="btn" onclick="changeSlide(1)"><i class="fas fa-arrow-right"></i></button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const currentEl = document.getElementById('current');
+        const totalEl = document.getElementById('total');
+        const viewport = document.getElementById('viewport');
+
+        totalEl.textContent = totalSlides;
+
+        // Auto-Scale Logic
+        function updateScale() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const targetWidth = 1280;
+            const targetHeight = 720;
+            const targetRatio = targetWidth / targetHeight;
+            const windowRatio = width / height;
+            let scale;
+
+            if (windowRatio > targetRatio) {
+                scale = height / targetHeight;
+            } else {
+                scale = width / targetWidth;
+            }
+            
+            scale = scale * 0.95; 
+            viewport.style.transform = `scale(${scale})`;
+        }
+
+        window.addEventListener('resize', updateScale);
+        updateScale();
+
+        function changeSlide(direction) {
+            slides[currentSlide].classList.remove('active');
+            
+            currentSlide += direction;
+
+            if (currentSlide < 0) {
+                currentSlide = 0; 
+            } else if (currentSlide >= totalSlides) {
+                currentSlide = totalSlides - 1; 
+            }
+
+            slides[currentSlide].classList.add('active');
+            currentEl.textContent = currentSlide + 1;
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        // Touch Swipe
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, false);
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleGesture();
+        }, false);
+
+        function handleGesture() {
+            if (touchEndX < touchStartX - 50) {
+                changeSlide(1); 
+            }
+            if (touchEndX > touchStartX + 50) {
+                changeSlide(-1);
+            }
+        }
+    </script>
+
+</body>
+</html>
